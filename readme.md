@@ -66,7 +66,7 @@ gcc tests.c -o tests
 
 ## Example Usage
 ```c
-#include "memoryManager.h"
+#include "./Memory-Manager-in-C/memoryManager.h"
 #include <stdio.h>
 
 int main()
@@ -88,14 +88,18 @@ int main()
         arr[i] = i + 1;
 
     size_t leakCount = 0;
-    LeakInfo *leaks = getLeaks(&leakCount);
+    LeakInfo *leaks = MGetLeaks(&leakCount);
 
     if (leaks)
     {
+        printf("-----------------------------------------------------------\n");
+        printf("| %-6s | %-8s | %-12s | %-20s |\n", "Leak #", "Address", "Size (bytes)", "Location");
+        printf("-----------------------------------------------------------\n");
+
         for (size_t i = 0; i < leakCount; i++)
         {
-            printf("Leak %zu: Address = %p, Size = %zu bytes\n",
-                   i + 1, leaks[i].address, leaks[i].size);
+            printf("| %-6d | %08X | %-12zu | %-20s:%d |\n",
+                   i + 1, (unsigned int)leaks[i].address, leaks[i].size, leaks[i].fileName, leaks[i].lineNumber);
         }
 
         MFreeLeakInfo(leaks); // Don't forget to free the `leaks` array when done
