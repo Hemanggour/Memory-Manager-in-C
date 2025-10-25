@@ -1,2 +1,5 @@
 .vscode/
+docs/
+ex/
+
 *.exe
