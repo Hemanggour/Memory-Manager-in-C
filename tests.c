@@ -1,6 +1,6 @@
 #include <stdio.h>
-#include <stdlib.h>    // only used in Test 7 for direct malloc
-#include "memoryManager.h"  // defines malloc, calloc, realloc, free
+#include <stdlib.h>        // only used in Test 7 for direct malloc
+#include "memoryManager.h" // defines malloc, calloc, realloc, free
 
 void testCalloc()
 {
@@ -73,8 +73,15 @@ void testRealloc()
 
     // Test 2: Shrink allocation
     ptr = (int *)malloc(sizeof(int) * 4);
-    if (!ptr) { printf("Test 2 Failed: malloc() failed.\n"); return; }
-    ptr[0] = 1; ptr[1] = 2; ptr[2] = 3; ptr[3] = 4;
+    if (!ptr)
+    {
+        printf("Test 2 Failed: malloc() failed.\n");
+        return;
+    }
+    ptr[0] = 1;
+    ptr[1] = 2;
+    ptr[2] = 3;
+    ptr[3] = 4;
     newPtr = (int *)realloc(ptr, sizeof(int) * 2);
     if (!newPtr)
     {
@@ -101,7 +108,11 @@ void testRealloc()
 
     // Test 4: realloc(ptr, 0) frees and returns NULL
     ptr = (int *)malloc(sizeof(int) * 2);
-    if (!ptr) { printf("Test 4 Failed: malloc() failed.\n"); return; }
+    if (!ptr)
+    {
+        printf("Test 4 Failed: malloc() failed.\n");
+        return;
+    }
     int *zeroPtr = (int *)realloc(ptr, 0);
     if (!zeroPtr)
         printf("Test 4 Passed: realloc(ptr, 0) correctly freed memory.\n");
@@ -170,6 +181,24 @@ int main()
     // Run the more specific tests
     testRealloc();
     testCalloc();
+
+    size_t leakCount = 0;
+    LeakInfo *leaks = MGetLeaks(&leakCount);
+
+    if (leaks)
+    {
+        for (size_t i = 0; i < leakCount; i++)
+        {
+            printf("Leak %zu: File: %s: %d, Address = %p, Size = %zu bytes\n",
+                   i + 1, leaks[i].fileName, leaks[i].lineNumber,leaks[i].address, leaks[i].size);
+        }
+
+        MFreeLeakInfo(leaks); // Don't forget to free the `leaks` array when done
+    }
+    else
+    {
+        printf("No memory leaks detected.\n");
+    }
 
     // Final cleanup: free any remaining blocks
     printf("MfreeAll() Status code: %d (1=success, 0=failure)\n", MFreeAll());

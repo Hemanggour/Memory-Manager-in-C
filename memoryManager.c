@@ -4,6 +4,10 @@ MemoryBlock *getMemoryBlock(void)
     if (!block)
         return NULL;
     block->next = NULL;
+    block->fileName = NULL;
+    block->memory = NULL;
+    block->lineNumber = 0;
+    block->size = 0;
     return block;
 }
 
@@ -46,7 +50,7 @@ int MFreeAll(void)
     return ((!MemoryBlockHead) ? 1 : 0);
 }
 
-void *MMalloc(size_t size)
+void *MMalloc(size_t size, const char *fileName, unsigned int lineNumber)
 {
     if (!size)
         return NULL;
@@ -61,6 +65,8 @@ void *MMalloc(size_t size)
     }
     block->size = size;
     block->memory = mallocMemory;
+    block->fileName = fileName;
+    block->lineNumber = lineNumber;
     if (!MemoryBlockHead)
         MemoryBlockHead = MemoryBlockTail = block;
     else
@@ -71,7 +77,7 @@ void *MMalloc(size_t size)
     return mallocMemory;
 }
 
-void *MCalloc(size_t size, size_t typeSize)
+void *MCalloc(size_t size, size_t typeSize, const char *fileName, unsigned int lineNumber)
 {
     if (!(size && typeSize))
         return NULL;
@@ -86,6 +92,8 @@ void *MCalloc(size_t size, size_t typeSize)
     }
     block->size = size * typeSize;
     block->memory = callocMemory;
+    block->fileName = fileName;
+    block->lineNumber = lineNumber;
     if (!MemoryBlockHead)
         MemoryBlockHead = MemoryBlockTail = block;
     else
@@ -96,7 +104,7 @@ void *MCalloc(size_t size, size_t typeSize)
     return callocMemory;
 }
 
-void *MRealloc(void *ptr, size_t size)
+void *MRealloc(void *ptr, size_t size, const char *fileName, unsigned int lineNumber)
 {
     if (!size)
     {
@@ -104,7 +112,7 @@ void *MRealloc(void *ptr, size_t size)
         return NULL;
     }
     if (!ptr)
-        return MMalloc(size);
+        return MMalloc(size, fileName, lineNumber);
     MemoryBlock *block = MemoryBlockHead;
     while (block)
     {
@@ -119,6 +127,8 @@ void *MRealloc(void *ptr, size_t size)
         return NULL;
     block->size = size;
     block->memory = reallocMemory;
+    block->fileName = fileName;
+    block->lineNumber = lineNumber;
     return reallocMemory;
 }
 
@@ -148,6 +158,8 @@ LeakInfo *MGetLeaks(size_t *outLeakCount)
     {
         leaks[i].address = curr->memory;
         leaks[i].size = curr->size;
+        leaks[i].fileName = curr->fileName;
+        leaks[i].lineNumber = curr->lineNumber;
         curr = curr->next;
     }
 
